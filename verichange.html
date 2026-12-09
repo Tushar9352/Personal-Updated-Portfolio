@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VeriChange – Trust-Weighted Change Risk &amp; Self-Healing CMDB for ServiceNow</title>
+<meta name="claude:search" content="Project documentation hub for VeriChange, a ServiceNow ITSM and CMDB project that scores change risk using CI relationship blast radius weighted by CMDB data trust. Includes problem, architecture, data model, code, flows, risk simulator, tests, KPIs and interview questions.">
+<meta name="description" content="VeriChange: a ServiceNow ITSM + CMDB project that makes change risk depend on both the CI dependency graph and how trustworthy the CMDB data is.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f0f0ea;--fg:#14141a;--mut:#62626f;--cd:#fff;--bd:rgba(20,20,30,.12);--ac:#4338ca;--on:#fff;--bad:#e11d48;--ok:#059669;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0c;--fg:#f2f2ee;--mut:#8f8f9b;--cd:#141418;--bd:rgba(255,255,255,.1);--ac:#c6ff3d;--on:#0a0a0c;--bad:#ff5d7a;--ok:#34d399;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0a0c;--fg:#f2f2ee;--mut:#8f8f9b;--cd:#141418;--bd:rgba(255,255,255,.1);--ac:#c6ff3d;--on:#0a0a0c;--bad:#ff5d7a;--ok:#34d399;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:56px 56px;opacity:.3;mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 70%)}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);z-index:100}
+nav{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:2px;padding:6px 8px;border-radius:99px;background:color-mix(in srgb,var(--cd) 85%,transparent);backdrop-filter:blur(14px);border:1px solid var(--bd);width:min(1000px,calc(100% - 20px));overflow-x:auto;scrollbar-width:none;align-items:center}
+nav b{font-family:var(--mono);padding:0 12px;white-space:nowrap}nav b i{color:var(--ac);font-style:normal}
+nav a,nav button{padding:8px 12px;border-radius:99px;font-size:.82rem;color:var(--mut);white-space:nowrap;flex:1 1 auto;text-align:center;transition:.25s}nav button{flex:none}nav a:hover,nav a.on{background:var(--ac);color:var(--on)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}section{padding:44px 0;position:relative}
+.k{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+h1,h2{text-transform:uppercase;letter-spacing:-.04em;font-weight:900;margin:8px 0 12px;line-height:1}h1{font-size:clamp(2.1rem,7vw,5rem)}h2{font-size:clamp(1.7rem,4.6vw,3rem)}h1 em,h2 em{font-style:normal;color:var(--ac)}
+.lead{color:var(--mut);max-width:70ch}.hero{padding-top:120px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:99px;border:1px solid var(--bd);font-weight:700;background:var(--cd);margin:0 8px 8px 0;transition:.25s}.btn.p{background:var(--ac);color:var(--on);border:0}.btn:hover{transform:translateY(-2px)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:20px;min-width:0}.c h3{margin:6px 0 4px;font-size:1.08rem}.c p{margin:0;color:var(--mut);font-size:.93rem}.c ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:.92rem}
+.c.h:hover{border-color:var(--ac);transform:translateY(-3px)}.c{transition:transform .25s,border-color .25s}
+.st b{display:block;font-size:2.2rem;line-height:1;color:var(--ac);font-weight:900}.st span{color:var(--mut);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+.dgm{border:1px solid var(--bd);border-radius:20px;padding:14px;background:var(--cd);overflow-x:auto}.dgm svg{width:100%;min-width:640px;height:auto;display:block}
+.fe{fill:none;stroke:var(--ac);stroke-width:1.4;stroke-dasharray:5 6;opacity:.7;animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-22}}
+.fn rect{fill:var(--bg);stroke:var(--bd);stroke-width:1.2;animation:pr 3.6s ease-in-out infinite;animation-delay:var(--d)}.fn text,.er text{fill:var(--fg);font-size:10.5px;font-weight:600;font-family:var(--mono)}.fn.hi rect{stroke:var(--ac);stroke-width:2}
+@keyframes pr{0%,100%{stroke:var(--bd)}15%{stroke:var(--ac);stroke-width:2.2}35%{stroke:var(--bd)}}
+.er rect{fill:var(--bg);stroke:var(--bd);stroke-width:1.2}.er line{stroke:var(--ac);stroke-width:1.3;opacity:.7}.er .lb{font-size:9px;fill:var(--mut);font-weight:400}.er .cu rect{stroke:var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:560px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}th{font:.72rem var(--mono);text-transform:uppercase;color:var(--mut)}td:first-child{font-weight:700}td.a{color:var(--ac);font-weight:600}.tw{overflow-x:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{padding:8px 16px;border-radius:99px;border:1px solid var(--bd);font-size:.85rem}.tabs button.on{background:var(--ac);color:var(--on);border-color:transparent}
+pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);overflow:auto;font:12.5px/1.55 var(--mono);max-height:420px}
+.cp{float:right;font-size:.75rem;padding:4px 12px;border:1px solid var(--bd);border-radius:99px}
+.q{display:block;width:100%;text-align:left;border-bottom:1px solid var(--bd);padding:16px 4px}.q b{display:flex;justify-content:space-between;gap:12px}.q b::after{content:"+";color:var(--ac);font-size:1.3rem;line-height:1;transition:transform .3s}.q.open b::after{transform:rotate(45deg)}
+.qb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s}.q.open .qb{grid-template-rows:1fr}.qb p{overflow:hidden;margin:0;color:var(--mut)}.q.open .qb p{padding-top:8px}
+label{display:grid;gap:4px;font-size:.8rem;color:var(--mut)}input[type=range]{width:100%;accent-color:var(--ac)}
+.res{font-size:3rem;font-weight:900;color:var(--ac);line-height:1}.pill{display:inline-block;padding:3px 12px;border-radius:99px;font:.75rem var(--mono);border:1px solid var(--bd)}.ok{color:var(--ok)}.hi{color:var(--bad)}
+.mb{height:10px;border-radius:99px;background:var(--bd);overflow:hidden;margin:4px 0 10px}.mb i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.note{font-size:.78rem;color:var(--mut);margin-top:8px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+#top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;background:var(--ac);color:var(--on);font-weight:900;opacity:0;pointer-events:none;transition:.3s;z-index:60}#top.s{opacity:1;pointer-events:auto}
+footer{padding:28px 0;text-align:center;color:var(--mut);font-size:.85rem;border-top:1px solid var(--bd)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:34px 0}}
+@media(max-width:560px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}nav a{flex:none}}
+@media(pointer:coarse){.btn,.tabs button,nav a,nav button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+.er .lb{font-size:9px;fill:var(--mut);font-weight:400;paint-order:stroke;stroke:var(--cd);stroke-width:5px;stroke-linejoin:round}
+#d1 svg,#d3 svg{display:none}.ly{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;padding:8px 6px}.ly>div{display:flex;flex-wrap:wrap;gap:8px}.nd{padding:9px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);font:600 .8rem var(--mono)}.ly.hl .nd{border-color:var(--ac)}.ar{text-align:center;color:var(--ac);font-weight:700;animation:bob 1.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(4px)}}
+.fw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.fs{position:relative;padding:16px;border:1px solid var(--bd);border-radius:16px;background:var(--bg)}.fs b{width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font:700 .85rem var(--mono)}.fs h4{margin:10px 0 4px}.fs p{margin:0;color:var(--mut);font-size:.88rem}.fs:not(:nth-child(3n))::after{content:"→";position:absolute;right:-13px;top:50%;color:var(--ac);font-weight:700}
+@media(max-width:900px){.fw{grid-template-columns:repeat(2,minmax(0,1fr))}.fs::after{display:none!important}.ly{grid-template-columns:1fr}}@media(max-width:560px){.fw{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="Main"><b>veri<i>change</i></b><a href="#problem">Problem</a><a href="#solution">Solution</a><a href="#arch">Architecture</a><a href="#impl">ITSM+CMDB</a><a href="#code">Code</a><a href="#flows">Flows</a><a href="#demo">Simulator</a><a href="#tests">Tests</a><a href="#impact">Impact</a><a href="#qa">Interview Q&amp;A</a><button id="th" aria-label="Toggle theme">☾</button></nav>
+
+<header class="hero" id="home"><div class="wrap">
+<span class="k">Project idea · ServiceNow ITSM + CMDB</span>
+<h1>Veri<em>Change</em></h1><p style="font-size:clamp(1.1rem,2.5vw,1.6rem);font-weight:700;margin:0 0 12px">Trust-weighted change risk and a self-healing CMDB.</p>
+<p class="lead">VeriChange scores every change by walking the CMDB dependency graph to find its blast radius, then discounts that score by how trustworthy the CMDB data is. Where the data can’t be trusted, the platform fixes the data before approval, and every incident feeds back into the next score.</p>
+<a class="btn p" href="#demo">Try the risk simulator →</a><a class="btn" href="#qa">Interview Q&amp;A</a>
+<div class="g g4 rv" style="margin-top:14px"><div class="c"><span class="k">Domain</span><h3>IT operations</h3><p>ITSM + CMDB</p></div><div class="c"><span class="k">Level</span><h3>Advanced</h3><p>Scripting, flows, data modelling</p></div><div class="c"><span class="k">Estimated time</span><h3>About 6 weeks</h3><p>Part-time, on a PDI</p></div><div class="c"><span class="k">Platform</span><h3>ServiceNow</h3><p>Scoped app, REST, ATF</p></div></div>
+<p class="note">This is a design and implementation blueprint with working logic to build in a ServiceNow Personal Developer Instance. Weights and KPI targets are starting assumptions to tune, not measured production results.</p>
+</div></header>
+
+<section id="problem"><div class="wrap"><span class="k">01 · Problem statement</span><h2 class="rv">Approving changes on <em>blind trust</em></h2>
+<p class="lead rv">Organizations approve changes using questionnaires and a CMDB nobody fully trusts. When a change breaks something, the cause is found slowly and the CMDB stays wrong.</p>
+<div class="g g4" style="margin-top:20px">
+<div class="c h rv"><h3>Risk by questionnaire</h3><p>Risk is whatever the requester ticks, so it ignores what really depends on the CI.</p></div>
+<div class="c h rv"><h3>Stale CMDB</h3><p>Missing owners, old discovery dates and absent relationships hide real impact.</p></div>
+<div class="c h rv"><h3>Slow cause finding</h3><p>After an outage, someone must manually guess which change was responsible.</p></div>
+<div class="c h rv"><h3>No learning loop</h3><p>Failed changes never improve the next risk decision or the CMDB.</p></div></div>
+<h3 class="rv" style="margin-top:22px">Limitations of common approaches</h3>
+<div class="tw c rv"><table><thead><tr><th>Approach</th><th>Limitation</th></tr></thead><tbody>
+<tr><td>Standard risk questionnaire</td><td>Subjective, does not read the CMDB graph.</td></tr>
+<tr><td>Condition-based risk calculator</td><td>Rule conditions are static and assume CMDB data is correct.</td></tr>
+<tr><td>CMDB Health dashboards alone</td><td>Report data quality but do not influence change decisions.</td></tr>
+<tr><td>Manual CAB review</td><td>Does not scale, and reviewers cannot see dependencies at depth.</td></tr></tbody></table></div></div></section>
+
+<section id="objectives"><div class="wrap"><span class="k">02 · Objectives &amp; scope</span><h2 class="rv">What the project <em>sets out to do</em></h2>
+<div class="g g2" style="margin-top:18px"><div class="c rv"><h3>Objectives</h3><ul><li>Calculate change risk from the real CI dependency graph.</li><li>Measure how trustworthy each CI’s data is.</li><li>Gate approvals when data is too weak to decide on.</li><li>Link incidents to suspect changes automatically.</li><li>Feed outcomes back into scores and CMDB data.</li></ul></div>
+<div class="c rv"><h3>Target users</h3><ul><li>Change managers and CAB members</li><li>Incident responders</li><li>CMDB owners and configuration managers</li><li>DevOps and release engineers</li></ul><h3 style="margin-top:14px">Out of scope for v1</h3><ul><li>Machine-learned weights</li><li>Automated Service Mapping</li></ul></div></div></div></section>
+<section id="solution"><div class="wrap"><span class="k">03 · Solution &amp; innovation</span><h2 class="rv">Risk × <em>data trust</em> × feedback</h2>
+<div class="g g3" style="margin-top:20px">
+<div class="c h rv"><span class="k">Idea 1</span><h3>Blast radius from the graph</h3><p>A Script Include traverses <code>cmdb_rel_ci</code> upward to find every CI and business service that depends on the changed CI.</p></div>
+<div class="c h rv"><span class="k">Idea 2</span><h3>Trust-weighted score</h3><p>Each CI gets a trust score (ownership, completeness, freshness, relationships). Low trust raises risk and triggers a verification gate.</p></div>
+<div class="c h rv"><span class="k">Idea 3</span><h3>Closed loop</h3><p>Incidents are linked to suspect changes automatically; confirmed failures raise that CI’s failure rate and fix CMDB data through a catalog request.</p></div></div>
+<h3 class="rv" style="margin-top:22px">Why it is different</h3>
+<div class="tw c rv"><table><thead><tr><th>Dimension</th><th>Typical ITSM + CMDB demo</th><th>VeriChange</th></tr></thead><tbody>
+<tr><td>CMDB role</td><td>Lookup field on the form</td><td class="a">Scored graph that drives decisions</td></tr>
+<tr><td>Data quality</td><td>Reported on a dashboard</td><td class="a">Gates approval and creates fix tasks</td></tr>
+<tr><td>Incident ↔ change</td><td>Manual link</td><td class="a">Automatic suspect-change detection</td></tr>
+<tr><td>Learning</td><td>None</td><td class="a">Failure rate feeds future scores</td></tr></tbody></table></div>
+<p class="note">ServiceNow ships change risk and impact-analysis features. VeriChange is built as a scoped app on base tables and adds the trust weighting and feedback loop on top; compare it with the platform’s native capabilities in your release.</p></div></section>
+
+<section id="features"><div class="wrap"><span class="k">04 · Key features</span><h2 class="rv">Six <em>capabilities</em></h2><div class="g g3" style="margin-top:18px">
+<div class="c h rv"><h3>Blast-radius calculator</h3><p>Finds dependent CIs and business services up to a set depth.</p></div><div class="c h rv"><h3>Per-CI trust score</h3><p>Rates ownership, completeness, freshness and relationships.</p></div><div class="c h rv"><h3>Trust gate</h3><p>Creates verification tasks before weak data can drive an approval.</p></div>
+<div class="c h rv"><h3>Dynamic approval routing</h3><p>Fast path, manager approval or CAB, based on risk and trust.</p></div><div class="c h rv"><h3>Suspect-change detection</h3><p>Links new incidents to recent changes on their dependencies.</p></div><div class="c h rv"><h3>Risk preview API</h3><p>Lets a pipeline check risk before it deploys.</p></div></div></div></section>
+<section id="uses"><div class="wrap"><span class="k">05 · Use cases</span><h2 class="rv">Four <em>scenarios</em></h2>
+<div class="tabs" id="ut" style="margin-top:18px"></div><div class="c" id="ub" aria-live="polite"></div></div></section>
+
+<section id="arch"><div class="wrap"><span class="k">06 · Architecture</span><h2 class="rv">How the <em>pieces</em> connect</h2>
+<div class="dgm rv" id="d1" style="margin-top:18px"></div>
+<h3 class="rv" style="margin-top:22px">Data model</h3><div class="dgm rv" id="d2"></div>
+<p class="note">Custom tables (highlighted): <b>u_change_risk_assessment</b> (one per calculation, stores score and explanation), <b>u_ci_trust_score</b> (one per CI), <b>u_ci_change_history</b> (changes and failures per CI), <b>u_ci_data_correction</b> (extends <code>task</code>, so it gets assignment, SLAs and approvals). Build them in a scoped application and keep weights in <code>sys_properties</code>.</p></div></section>
+
+<section id="impl"><div class="wrap"><span class="k">07 · ITSM &amp; CMDB implementation</span><h2 class="rv">What gets <em>configured</em></h2>
+<div class="tw c rv" style="margin-top:18px"><table><thead><tr><th>Module</th><th>Configuration</th></tr></thead><tbody>
+<tr><td>Change Management</td><td>Risk score and trust-gate fields, dynamic approval (CAB for High, fast path for Low with trusted CIs), change tasks for verification.</td></tr>
+<tr><td>Incident Management</td><td>Suspect-change reference, auto-detection rule, notifications to the change owner.</td></tr>
+<tr><td>Problem Management</td><td>Problem candidate when two or more incidents point to the same change or CI within seven days.</td></tr>
+<tr><td>Service Catalog</td><td>“Verify / Correct CI Data” item, fulfilled through a Flow that updates the CI.</td></tr>
+<tr><td>CMDB</td><td>Business Service → Application Service → Server / Database hierarchy, relationship types, ownership and criticality fields, IRE for reconciliation, Discovery as a data source.</td></tr>
+<tr><td>CMDB Health</td><td>Completeness, correctness and compliance used as baselines and compared with VeriChange scores on the dashboard.</td></tr></tbody></table></div>
+<div class="g g2" style="margin-top:14px"><div class="c rv"><h3>CI structure</h3><ul><li>Business Service (<code>cmdb_ci_service</code>)</li><li>Application (<code>cmdb_ci_appl</code>) runs on Server (<code>cmdb_ci_server</code>)</li><li>Database (<code>cmdb_ci_db_instance</code>) used by Application</li><li>Relationships in <code>cmdb_rel_ci</code> (parent depends on child)</li></ul></div>
+<div class="c rv"><h3>Implementation roadmap</h3><ul><li>Week 1: requirements, data model, sample CMDB data</li><li>Week 2: CMDB foundation and trust fields</li><li>Week 3: Script Includes and unit tests</li><li>Week 4: Business Rules, Flows, catalog item</li><li>Week 5: dashboards, REST API, notifications</li><li>Week 6: ATF tests, scoped-app export to Git, deployment</li></ul></div></div></div></section>
+
+<section id="code"><div class="wrap"><span class="k">08 · Technical documentation</span><h2 class="rv">Code and <em>why</em></h2>
+<div class="tabs" id="ct" style="margin-top:18px"></div><div class="c"><div id="cx" style="color:var(--mut);font-size:.92rem;margin-bottom:10px"></div><button class="cp" id="cp">Copy</button><pre><code id="cc"></code></pre></div>
+<p class="note">Also in the build: a client-callable Script Include with a GlideAjax <code>onChange</code> Client Script that previews risk when the CI field changes, a UI Action “Recalculate risk”, ACLs on the custom tables, and notification templates. Verify field names such as <code>busines_criticality</code> and <code>caused_by</code> in your instance.</p></div></section>
+
+<section id="flows"><div class="wrap"><span class="k">09 · Workflows &amp; automation</span><h2 class="rv">End-to-end <em>flow</em></h2>
+<div class="dgm rv" id="d3" style="margin-top:18px"></div>
+<div class="g g2" style="margin-top:14px"><div class="c rv"><h3>Flow Designer</h3><ul><li><b>Change Trust Gate:</b> on Assess with gate set, create a data-correction task per low-trust CI, wait, recalculate.</li><li><b>Recurrence to Problem:</b> two suspect links in seven days create a Problem candidate.</li><li><b>High-risk alert:</b> REST step posts to a Teams or Slack webhook.</li></ul></div>
+<div class="c rv"><h3>Scheduled and integrated</h3><ul><li>Nightly job recalculates trust for CIs in business services.</li><li>Scripted REST API lets a CI/CD pipeline ask for a risk preview before deploying.</li><li>Discovery or import sets keep source data current.</li></ul></div></div></div></section>
+
+<section id="compare"><div class="wrap"><span class="k">10 · Before and after</span><h2 class="rv">What <em>changes</em></h2>
+<div class="tw c rv" style="margin-top:18px"><table><thead><tr><th>Moment</th><th>Before</th><th>After VeriChange</th></tr></thead><tbody>
+<tr><td>Raising a change</td><td>Requester guesses risk</td><td class="a">Score and explanation computed from the graph</td></tr>
+<tr><td>Weak CMDB data</td><td>Unnoticed</td><td class="a">Verification tasks before approval</td></tr>
+<tr><td>Approval</td><td>CAB for everything or nothing</td><td class="a">Routed by risk and trust</td></tr>
+<tr><td>Incident after change</td><td>Cause found by hand</td><td class="a">Suspect change linked in seconds</td></tr>
+<tr><td>CMDB quality</td><td>Drifts</td><td class="a">Corrected through incidents and requests</td></tr></tbody></table></div></div></section>
+
+<section id="demo"><div class="wrap"><span class="k">11 · Demonstration</span><h2 class="rv">Risk <em>simulator</em></h2>
+<p class="lead rv">The same formula used in the Script Include. Move the sliders and watch how data trust changes the outcome.</p>
+<div class="g g2" style="margin-top:18px"><div class="c" id="sl"></div><div class="c"><span class="k">Result</span><div class="res" id="rs">0</div><p id="rl" style="margin:6px 0 12px"></p><div id="rb"></div></div></div>
+<div class="g g2" style="margin-top:14px"><div class="c"><span class="k">Mockup · Change form risk panel</span><div style="margin-top:10px;font-size:.9rem"><b>Risk 72 · High</b> <span class="pill hi">Trust gate: 2 CIs</span><div class="mb"><i style="width:72%"></i></div><p>Blast radius: 4 services, 31 CIs · Max criticality: 1 · Failure rate: 20% · Open incidents: 2</p><p style="margin-top:6px">Next: verify 2 low-trust CIs, then route to CAB.</p></div></div>
+<div class="c"><span class="k">Mockup · CI trust dashboard</span><div style="margin-top:10px;font-size:.88rem">Servers<div class="mb"><i style="width:82%"></i></div>Databases<div class="mb"><i style="width:68%"></i></div>Applications<div class="mb"><i style="width:57%"></i></div></div></div></div>
+<p class="note">Mockups are illustrative of the target UI. Replace them with screenshots from your instance once built.</p></div></section>
+
+<section id="tests"><div class="wrap"><span class="k">12 · Testing</span><h2 class="rv">Scenarios and <em>results</em></h2>
+<h3 class="rv" style="margin-top:14px">Algorithm tests (computed live in this page)</h3>
+<div class="tw c rv"><table><thead><tr><th>Case</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="tt"></tbody></table></div>
+<h3 class="rv" style="margin-top:18px">Platform tests to run with ATF</h3>
+<div class="tw c rv"><table><thead><tr><th>Test</th><th>Expected outcome</th></tr></thead><tbody>
+<tr><td>Change on isolated test CI</td><td>Low risk, no gate, fast approval path.</td></tr>
+<tr><td>Change on CI with 3 dependent services</td><td>High risk, CAB approval required.</td></tr>
+<tr><td>CI missing owner and stale</td><td>Trust gate raised, correction task created.</td></tr>
+<tr><td>Incident within 24h on dependent CI</td><td>Suspect change populated.</td></tr>
+<tr><td>Circular relationship</td><td>Traversal ends without looping.</td></tr>
+<tr><td>Pipeline calls REST preview</td><td>JSON with score and level returned.</td></tr></tbody></table></div>
+<p class="note">Record your instance results beside each row after running the tests.</p></div></section>
+
+<section id="impact"><div class="wrap"><span class="k">13 · Business impact</span><h2 class="rv">What to <em>measure</em></h2>
+<div class="tw c rv" style="margin-top:18px"><table><thead><tr><th>KPI</th><th>How to measure</th><th>Starting target</th></tr></thead><tbody>
+<tr><td>Change failure rate</td><td>Failed or incident-causing changes ÷ all changes</td><td class="a">Falling quarter on quarter</td></tr>
+<tr><td>Time to identify change-induced cause</td><td>Incident open to suspect change confirmed</td><td class="a">Minutes instead of hours</td></tr>
+<tr><td>Average CI trust</td><td>Mean of <code>u_ci_trust_score</code> for service CIs</td><td class="a">80+ for critical services</td></tr>
+<tr><td>CAB workload</td><td>Share of changes needing CAB</td><td class="a">Focused on High-risk only</td></tr>
+<tr><td>Stale CIs</td><td>CIs not updated in 90 days</td><td class="a">Shrinking monthly</td></tr></tbody></table></div>
+<p class="note">Targets are goals to validate with a baseline from your own data. They are not measured results.</p></div></section>
+
+<section id="outcomes"><div class="wrap"><span class="k">14 · Learning outcomes &amp; evaluation</span><h2 class="rv">What you <em>learn</em> and how it’s judged</h2>
+<div class="g g2" style="margin-top:18px"><div class="c rv"><h3>Learning outcomes</h3><ul><li>CMDB modelling, relationships and data quality</li><li>Server-side scripting: Script Includes, Business Rules, GlideRecord, GlideAggregate</li><li>Flow Designer and Service Catalog fulfilment</li><li>Scripted REST APIs and integrations</li><li>ATF testing and scoped-app deployment</li></ul></div>
+<div class="c rv"><h3>Definition of done</h3><ul><li>Selecting a CI writes a risk score and explanation to the change.</li><li>A low-trust CI creates a correction task and blocks approval.</li><li>A new incident gets a suspect change when one exists.</li><li>The REST API returns score and level as JSON.</li><li>All ATF tests pass and the dashboard shows trust and failure rate.</li></ul></div></div></div></section>
+<section id="future"><div class="wrap"><span class="k">15 · Future scope</span><h2 class="rv">What <em>next</em></h2><div class="g g4" style="margin-top:18px">
+<div class="c h rv"><h3>Predictive Intelligence</h3><p>Learn failure probability instead of fixed weights.</p></div><div class="c h rv"><h3>Service Mapping</h3><p>Use mapped services for deeper, automatic graphs.</p></div><div class="c h rv"><h3>Pipeline gating</h3><p>Block deploys above a risk threshold via GitHub Actions or Jenkins.</p></div><div class="c h rv"><h3>Collision awareness</h3><p>Add overlapping-change penalties to the score.</p></div></div></div></section>
+
+<section id="qa"><div class="wrap"><span class="k">16 · Interview preparation</span><h2 class="rv">Questions and <em>answers</em></h2>
+<div class="tabs" id="qt" style="margin-top:18px"></div><div id="qq"></div></div></section>
+<footer>© <span id="yr">2026</span> VeriChange · ServiceNow ITSM + CMDB project</footer>
+<button id="top" aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))},R=document.documentElement;
+try{var sv=localStorage.getItem("t");if(sv)R.setAttribute("data-theme",sv)}catch(e){}
+function dk(){var t=R.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches}
+function ic(){$("#th").textContent=dk()?"☀":"☾"}ic();
+$("#th").onclick=function(){var n=dk()?"light":"dark";R.setAttribute("data-theme",n);try{localStorage.setItem("t",n)}catch(e){}ic()};
+$("#yr").textContent=new Date().getFullYear();
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var LA=[["Triggers",["Change request","Incident","Catalog request","CI/CD pipeline"]],["Automation",["Business Rules","Flow Designer","Scripted REST API","Scheduled Jobs"]],["Engine · Script Includes",["BlastRadius","CITrust","ChangeRiskEngine"]],["Data",["cmdb_ci + cmdb_rel_ci","ITSM tables","Custom tables"]],["Outcomes",["Risk score and routing","Verification tasks","Dashboards","Alerts"]]];
+$("#d1").innerHTML=LA.map(function(l,i){return(i?'<div class="ar" aria-hidden="true">↓</div>':'')+'<div class="ly'+(i==2?" hl":"")+'"><span class="k">'+l[0]+'</span><div>'+l[1].map(function(x){return'<span class="nd">'+x+'</span>'}).join("")+'</div></div>'}).join("");
+var FS=[["Change raised","The requester selects the affected CI."],["Blast radius","A graph walk finds dependent CIs and services."],["Trust check","Each impacted CI is scored for data trust."],["Gate and score","Low trust creates verification tasks; the risk score is calculated."],["Approval route","Low: fast path. Moderate: manager. High: CAB."],["Implement and monitor","Incidents are checked for suspect changes; history is updated."]];
+$("#d3").innerHTML='<div class="fw">'+FS.map(function(s,i){return'<div class="fs"><b>'+(i+1)+'</b><h4>'+s[0]+'</h4><p>'+s[1]+'</p></div>'}).join("")+'</div>';
+/* ER diagram */
+var N={a:[10,10,"incident"],b:[10,80,"problem"],c:[275,10,"change_request"],d:[540,10,"u_change_risk_assessment",1],f:[275,150,"cmdb_ci"],g:[10,150,"cmdb_rel_ci"],h:[540,150,"u_ci_trust_score",1],e:[275,235,"u_ci_data_correction",1],i:[540,235,"u_ci_change_history",1]},E=[["a","c","suspect change"],["a","b","related problem"],["c","d","assessed by"],["c","f","affected CI"],["g","f","relationships"],["f","h","trust"],["e","f","fixes"],["f","i","history"]],o="",lb="";
+function cl(n,dx,dy){var t=Math.min(85/Math.max(Math.abs(dx),1e-6),18/Math.max(Math.abs(dy),1e-6));return[n[0]+85+dx*t,n[1]+18+dy*t]}
+E.forEach(function(e){var A=N[e[0]],B=N[e[1]],dx=B[0]-A[0],dy=B[1]-A[1],p=cl(A,dx,dy),q=cl(B,-dx,-dy);o+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'"/>';lb+='<text class="lb" x="'+(p[0]+q[0])/2+'" y="'+((p[1]+q[1])/2+3)+'" text-anchor="middle">'+e[2]+'</text>'});
+Object.keys(N).forEach(function(k){var n=N[k];o+='<g class="'+(n[3]?"cu":"")+'"><rect x="'+n[0]+'" y="'+n[1]+'" width="170" height="36" rx="10"/><text x="'+(n[0]+85)+'" y="'+(n[1]+22)+'" text-anchor="middle">'+n[2]+'</text></g>'});
+$("#d2").innerHTML='<svg class="er" viewBox="0 0 720 285" role="img" aria-label="Entity relationship diagram">'+o+lb+'</svg>';
+/* use cases */
+var U=[["Friday DB patch","A patch on a shared database CI shows four dependent business services. Score is High, CAB is required, and two CIs missing owners trigger verification tasks before approval."],["The invisible stale CI","An app server not discovered for 120 days looks isolated. Low trust raises its score, verification finds it still serves payroll, and an under-scoped approval is avoided."],["Post-change incident","An incident appears three hours after a database change. The suspect change is linked automatically, the responder confirms it, and the CI failure rate rises."],["Pipeline gate","A CI/CD job calls the REST preview before deploying. A High result tells the pipeline to raise a normal change instead of shipping straight to production."]];
+$("#ut").innerHTML=U.map(function(u,i){return'<button data-i="'+i+'" class="'+(i?"":"on")+'">'+u[0]+'</button>'}).join("");
+function us(i){$$("#ut button").forEach(function(b,j){b.classList.toggle("on",j===i)});$("#ub").innerHTML='<h3>'+U[i][0]+'</h3><p>'+U[i][1]+'</p>'}us(0);
+$("#ut").onclick=function(e){var b=e.target.closest("button");if(b)us(+b.dataset.i)};
+/* code */
+var C=[["BlastRadius","Walks cmdb_rel_ci breadth-first with a depth limit. A seen-map prevents loops in circular relationships, and one query per level avoids per-CI queries. Direction up finds dependents; down finds dependencies.",`var BlastRadius = Class.create();
+BlastRadius.prototype = {
+  initialize: function(maxDepth) { this.maxDepth = maxDepth || 4; },
+  compute: function(startIds, dir) {
+    var from = dir === 'down' ? 'parent' : 'child';
+    var to = dir === 'down' ? 'child' : 'parent';
+    var seen = {}, frontier = startIds.slice(), depth = 0;
+    startIds.forEach(function(id) { seen[id] = 0; });
+    while (frontier.length && depth < this.maxDepth) {
+      var next = [], rel = new GlideRecord('cmdb_rel_ci');
+      rel.addQuery(from, 'IN', frontier.join(','));
+      rel.query();
+      while (rel.next()) {
+        var id = rel.getValue(to);
+        if (seen[id] === undefined) { seen[id] = depth + 1; next.push(id); }
+      }
+      frontier = next; depth++;
+    }
+    var ids = Object.keys(seen), services = [];
+    var svc = new GlideRecord('cmdb_ci_service');
+    svc.addQuery('sys_id', 'IN', ids.join(','));
+    svc.query();
+    while (svc.next()) services.push(svc.getUniqueValue());
+    return { cis: ids, services: services };
+  },
+  type: 'BlastRadius'
+};`],
+["ChangeRiskEngine","Combines blast radius, criticality, failure history, open issues and trust into one 0-95 score. Weights are constants here for readability; in the real app read them from sys_properties. A low trust average raises the level one step and sets the gate.",`var ChangeRiskEngine = Class.create();
+ChangeRiskEngine.prototype = {
+  assess: function(chg) {
+    var ci = chg.getValue('cmdb_ci');
+    var br = new BlastRadius(4).compute([ci], 'up');
+    var trust = new CITrust().average(br.cis);          // 0-100
+    var crit = this._maxCriticality(br.cis);            // 1 = most critical
+    var hist = this._failureRate(ci);                   // 0-1
+    var open = this._openIssues(br.cis);
+    var score = Math.min(35, br.services.length * 10 + Math.min(15, br.cis.length / 2))
+              + ({1: 25, 2: 18, 3: 10, 4: 5}[crit] || 5)
+              + hist * 15 + Math.min(10, open) + (100 - trust) / 10;
+    var level = score >= 65 ? 3 : score >= 40 ? 2 : 1;
+    var gate = trust < 60;
+    if (gate && level < 3) level++;
+    return { score: Math.round(score), level: level, gate: gate, services: br.services.length };
+  },
+  type: 'ChangeRiskEngine'
+};`],
+["Change Business Rule","Runs before update when the CI or type changes. Keeping heavy work in Script Includes keeps the rule short and testable, and the explanation in work notes gives approvers visibility.",`// Table: change_request | When: before | Update
+// Condition: current.cmdb_ci.changes() || current.type.changes()
+(function executeRule(current, previous) {
+  var res = new ChangeRiskEngine().assess(current);
+  current.u_risk_score = res.score;
+  current.u_trust_gate = res.gate;
+  current.work_notes = 'VeriChange: score ' + res.score +
+    ', ' + res.services + ' services impacted' +
+    (res.gate ? ', trust gate raised' : '');
+})(current, previous);`],
+["Incident Business Rule","Looks at dependencies of the incident CI, finds a recent implemented change on any of them, and stores it as a suspect rather than overwriting caused_by, so a human confirms causality.",`// Table: incident | When: after | Insert
+(function executeRule(current, previous) {
+  var ci = current.getValue('cmdb_ci'); if (!ci) return;
+  var deps = new BlastRadius(4).compute([ci], 'down').cis;
+  var chg = new GlideRecord('change_request');
+  chg.addQuery('cmdb_ci', 'IN', deps.join(','));
+  chg.addQuery('end_date', '>=', gs.hoursAgo(24));
+  chg.orderByDesc('end_date');
+  chg.setLimit(1);
+  chg.query();
+  if (chg.next()) {
+    current.u_suspect_change = chg.getUniqueValue();
+    current.update();
+  }
+})(current, previous);`],
+["Scripted REST API","Exposes a read-only risk preview for pipelines. It reuses the same Script Include so the UI and the pipeline can never disagree, and ACLs plus a dedicated role protect it.",`// Scripted REST: /api/x_vchg/risk/preview?ci=<sys_id>
+(function process(request, response) {
+  var ci = request.queryParams.ci;
+  if (!ci) { response.setStatus(400); return {error: 'ci is required'}; }
+  var gr = new GlideRecord('change_request');
+  gr.initialize();
+  gr.setValue('cmdb_ci', ci);
+  var res = new ChangeRiskEngine().assess(gr);
+  response.setStatus(200);
+  return res;
+})(request, response);`]];
+$("#ct").innerHTML=C.map(function(c,i){return'<button data-i="'+i+'" class="'+(i?"":"on")+'">'+c[0]+'</button>'}).join("");
+function cs(i){$$("#ct button").forEach(function(b,j){b.classList.toggle("on",j===i)});$("#cx").textContent=C[i][1];$("#cc").textContent=C[i][2]}cs(0);
+$("#ct").onclick=function(e){var b=e.target.closest("button");if(b)cs(+b.dataset.i)};
+$("#cp").onclick=function(){var t=$("#cc").textContent;try{navigator.clipboard.writeText(t);$("#cp").textContent="Copied"}catch(e){$("#cp").textContent="Select and copy"}setTimeout(function(){$("#cp").textContent="Copy"},1500)};
+/* simulator */
+function calc(v){var blast=Math.min(35,v.s*10+Math.min(15,v.c/2)),sc=blast+({1:25,2:18,3:10,4:5}[v.k]||5)+v.f/100*15+Math.min(10,v.o)+(100-v.t)/10,lv=sc>=65?3:sc>=40?2:1,g=v.t<60,b=lv;if(g&&lv<3)lv++;return{score:sc,base:b,level:lv,gate:g}}
+var LV=["","Low","Moderate","High"],SL=[["s","Dependent business services",0,6,1,1],["c","Impacted CIs",0,60,2,10],["k","Criticality (1 = highest)",1,4,1,2],["f","Failure rate of the CI (%)",0,50,20,10],["o","Open incidents and problems",0,10,1,1],["t","Average CI trust",0,100,90,70]];
+$("#sl").innerHTML=SL.map(function(s){return'<label>'+s[1]+': <b id="v'+s[0]+'">'+s[5]+'</b><input type="range" id="i'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'"></label>'}).join("");
+function sim(){var v={};SL.forEach(function(s){v[s[0]]=+$("#i"+s[0]).value;$("#v"+s[0]).textContent=v[s[0]]});var r=calc(v);$("#rs").textContent=Math.round(r.score);$("#rl").innerHTML='<span class="pill '+(r.level==3?"hi":"ok")+'">'+LV[r.level]+'</span> '+(r.gate?'<span class="pill hi">Trust gate raised</span>':'<span class="pill ok">Trust OK</span>');
+$("#rb").innerHTML='<div class="mb"><i style="width:'+Math.min(100,r.score)+'%"></i></div><p class="note">Base level '+LV[r.base]+(r.gate&&r.base<3?', raised one step because trust is under 60':'')+'. Route: '+(r.level==3?'CAB plus verification':r.level==2?'manager approval':'fast path')+'.</p>'}
+$$("#sl input").forEach(function(i){i.oninput=sim});sim();
+/* tests */
+var T=[["Isolated dev server",{s:0,c:2,k:4,f:0,o:0,t:90},1],["Core database cluster",{s:4,c:40,k:1,f:20,o:2,t:85},3],["Mid app, low trust",{s:1,c:10,k:2,f:10,o:1,t:40},3],["Same app, high trust",{s:1,c:10,k:2,f:10,o:1,t:90},1],["Small change, trust 55",{s:1,c:4,k:3,f:0,o:0,t:55},2]];
+$("#tt").innerHTML=T.map(function(t){var r=calc(t[1]),p=r.level===t[2];return'<tr><td>'+t[0]+'</td><td>'+LV[t[2]]+'</td><td>'+LV[r.level]+' ('+Math.round(r.score)+')</td><td class="'+(p?"ok":"hi")+'">'+(p?"Pass":"Fail")+'</td></tr>'}).join("");
+/* Q&A */
+var Q=[["Technical","Why Script Includes instead of logic in Business Rules?","They are reusable and unit-testable. The Business Rule, REST API and client preview all call one engine, so results never diverge."],["Technical","How do you traverse CMDB relationships safely?","Breadth-first with a depth limit, one query per level using IN, and a seen-map to stop circular relationships."],["Technical","Why GlideAggregate for counts?","It counts in the database instead of loading records, which matters on large tables."],["Technical","Business Rule or Flow Designer?","Business Rules for synchronous, field-level logic on the form. Flow Designer for multi-step, waiting and cross-table orchestration."],["CMDB","How is trust different from CMDB Health?","Health reports data quality in aggregate. Trust is computed per CI and actively changes approvals and creates fix tasks."],["CMDB","Which direction is impact on cmdb_rel_ci?","For types like Depends on, the parent depends on the child, so a change to a child impacts its parents. Always check the relationship type."],["CMDB","How do you keep the CMDB correct over time?","Discovery with IRE as sources, plus incident-driven correction requests and nightly trust recalculation."],["Scenario","The score looks too high. What do you do?","Open the assessment record’s explanation, see which factor dominates, and tune weights in sys_properties using historical changes."],["Scenario","A critical CI has low trust. Should approval stop?","The gate asks for verification first. For an emergency change, allow it with a mandatory post-implementation CI review."],["Scenario","How would this scale to 100,000 CIs?","Limit depth, cache trust in u_ci_trust_score, run recalculation in batches, and index relationship queries."],["Architecture","Why a scoped application?","Isolation, clean upgrades, easy export to Git and deployment between instances."],["Architecture","Why store suspect change instead of setting caused_by?","Causality needs human confirmation. Auto-linking would pollute reporting with false positives."],["Challenges","What was hardest?","Choosing weights and avoiding false suspects. Both are tuned with real history and confirmed outcomes."]];
+var cats=["All"].concat(Q.map(function(q){return q[0]}).filter(function(v,i,a){return a.indexOf(v)===i}));
+$("#qt").innerHTML=cats.map(function(c,i){return'<button data-c="'+c+'" class="'+(i?"":"on")+'">'+c+'</button>'}).join("");
+function qs(c){$$("#qt button").forEach(function(b){b.classList.toggle("on",b.dataset.c===c)});$("#qq").innerHTML=Q.filter(function(q){return c==="All"||q[0]===c}).map(function(q){return'<button class="q" aria-expanded="false"><b>'+q[1]+'</b><div class="qb"><p>'+q[2]+'</p></div></button>'}).join("")}qs("All");
+$("#qt").onclick=function(e){var b=e.target.closest("button");if(b)qs(b.dataset.c)};
+$("#qq").onclick=function(e){var b=e.target.closest(".q");if(b)b.setAttribute("aria-expanded",b.classList.toggle("open"))};
+/* reveal, nav */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});$$(".rv").forEach(function(el){io.observe(el)});
+var ss=$$("section[id],header[id]"),ls=$$("nav a");
+function sc(){var d=document.documentElement;$("#bar").style.transform="scaleX("+scrollY/(d.scrollHeight-innerHeight||1)+")";$("#top").classList.toggle("s",scrollY>700);var y=scrollY+160,c="";ss.forEach(function(s){if(s.offsetTop<=y)c=s.id});ls.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+c)});var a=$("nav a.on"),n=$("nav");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.clientWidth/2}
+addEventListener("scroll",sc,{passive:true});sc();$("#top").onclick=function(){scrollTo({top:0,behavior:"smooth"})};
+})();
+</script>
+</body>
+</html>
